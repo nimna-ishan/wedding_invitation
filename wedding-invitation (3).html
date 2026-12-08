@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <script>
+    /* ======================================================================
+       EDIT ONLY THIS BLOCK. Everything you normally change is here.
+       (Keep the quote marks and commas. true = ON, false = OFF)
+       ====================================================================== */
+    const C = {
+      /* 1. NAMES */
+      bride: "Nimna",
+      groom: "Ishan",
+      brideParents: "Mr and Mrs Perera",
+      groomParents: "Mr and Mrs De Silva",
+
+      /* 2. WEDDING DATE: drives the countdown AND the date on the card.
+            Format: YYYY-MM-DDTHH:MM:SS+05:30  (Sri Lanka time) */
+      weddingDate: "2027-01-28T10:42:00+05:30",
+
+      /* 3. VENUE AND TIMES */
+      venue: "Ramadia Grand Hotel",
+      hall: "Ball Room one",
+      city: "Moratuwa",
+      startTime: "10:00 AM",
+      endTime: "04:00 PM",
+      poruwaTime: "10:20 AM",
+
+      /* 4. LOCATION SCREEN */
+      hotel: "Ramadia Grand Hotel",
+      address: "Old Galle Road, Moratuwa",
+      mapUrl: "https://www.google.com/maps/place/ramadia+grand+hotel/data=!4m2!3m1!1s0x3ae245233b7c27c7:0x95cedd1bf4ad36f9?sa=X&ved=1t:242&ictx=111",
+
+      /* 5. RSVP */
+      rsvpDate: "01 Jan 2027",
+      contacts: [["071 633 2595", "Nimna"], ["076 631 9897", "Ishan"]],
+      sheetUrl: "https://script.google.com/macros/s/AKfycbwntBZNjRV4yfKwltPkSU2PHdRmsmLIMzTukfXGEH3pxC-hyFEE_weNQepldzO_VF2u/exec",
+      maxGuests: 10,
+
+      /* 6. SWITCHES: screens and effects */
+      showLocation: true,
+      showCountdown: true,
+      showRsvpForm: true,
+      petals: true,
+      petalCount: 22,
+
+      /* 7. MUSIC */
+      music: true,
+      musicFile: "song/thousand_years.mp3",   /* put your snippet here, e.g. "song/snippet.mp3" */
+      volume: 0.20,
+      clipSeconds: 20,   /* play only the first X seconds, then start again (0 = whole song) */
+      fadeSeconds: 2     /* soft fade out and fade in at each restart (0 = no fade) */
+    };
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4a0d1f">
+  <title>Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Pinyon+Script&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ivory: #f3e8da;
+      --blush: #e9d7c8;
+      --ink: #3a2a2a;
+      --rose: #b04664;
+      --wine: #7a2a3f;
+      --gold: linear-gradient(100deg, #8a5a1f 0%, #c48a25 22%, #e3b957 40%, #a56f17 60%, #d0a03a 80%, #8a5a1f 100%);
+      --av: calc(100dvh - 118px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      --w: min(87vw, 440px, calc(var(--av)/1.65));
+      --h: min(var(--av), calc(var(--w)*1.85));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: #220610;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      background: radial-gradient(120% 80% at 50% 0%, #6e1a33 0%, #4a0d1f 45%, #220610 100%)
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(60% 40% at 50% 55%, rgba(255, 214, 150, .14), transparent 70%)
+    }
+
+    .foil {
+      background: var(--gold);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s ease-in-out infinite;
+      padding: .14em .3em;
+      margin: -.14em -.3em
+    }
+
+    @keyframes shine {
+
+      0%,
+      100% {
+        background-position: 100% 0
+      }
+
+      50% {
+        background-position: 0 0
+      }
+    }
+
+    .script {
+      font-family: 'Pinyon Script', cursive;
+      font-weight: 400
+    }
+
+    .petal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform;
+      animation: fall ease-in-out infinite
+    }
+
+    .petal i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 15%;
+      animation: flutter ease-in-out infinite;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 70'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23fff7f5'/%3E%3Cstop offset='.45' stop-color='%23f7a8c0'/%3E%3Cstop offset='1' stop-color='%23d9487a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 68C4 52 2 24 20 2C38 24 36 52 20 68Z' fill='url(%23g)' stroke='%23d9487a' stroke-opacity='.5'/%3E%3Cpath d='M20 62V16' stroke='%23fff' stroke-opacity='.55'/%3E%3C/svg%3E") center/contain no-repeat
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(var(--x), -12vh, 0)
+      }
+
+      20% {
+        transform: translate3d(calc(var(--x) + var(--dx)), 20vh, 0)
+      }
+
+      42% {
+        transform: translate3d(calc(var(--x) - var(--dx)*.8), 46vh, 0)
+      }
+
+      64% {
+        transform: translate3d(calc(var(--x) + var(--dx)*.9), 70vh, 0)
+      }
+
+      82% {
+        transform: translate3d(calc(var(--x) - var(--dx)*.5), 94vh, 0)
+      }
+
+      100% {
+        transform: translate3d(calc(var(--x) + var(--dx)*.3), 118vh, 0)
+      }
+    }
+
+    @keyframes flutter {
+
+      0%,
+      100% {
+        transform: perspective(150px) rotateZ(-38deg) rotateX(0) rotateY(0)
+      }
+
+      25% {
+        transform: perspective(150px) rotateZ(22deg) rotateX(72deg) rotateY(25deg)
+      }
+
+      50% {
+        transform: perspective(150px) rotateZ(42deg) rotateX(-25deg) rotateY(-65deg)
+      }
+
+      75% {
+        transform: perspective(150px) rotateZ(-18deg) rotateX(65deg) rotateY(40deg)
+      }
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding-bottom: 62px;
+      z-index: 1;
+      touch-action: pan-y
+    }
+
+    .scene {
+      position: relative;
+      width: var(--w);
+      height: var(--h);
+      container-type: size;
+      animation: enter 1.6s cubic-bezier(.2, .7, .2, 1) both;
+      touch-action: pan-y
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(.96)
+      }
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px 999px 6px 6px;
+      overflow: hidden;
+      border: 4px solid transparent;
+      background: linear-gradient(165deg, #faf2e8 0%, var(--ivory) 40%, var(--blush) 100%) padding-box, var(--gold) border-box;
+      background-size: 100% 100%, 250% 100%;
+      animation: shine 7s ease-in-out infinite;
+      box-shadow: 0 26px 50px rgba(0, 0, 0, .5);
+      transform: translateY(22%);
+      transition: transform 1.6s cubic-bezier(.65, 0, .25, 1)
+    }
+
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px 999px 2px 2px;
+      pointer-events: none
+    }
+
+    .card::before {
+      inset: 8px;
+      border: 1px solid #c9963c
+    }
+
+    .card::after {
+      inset: 13px;
+      border: 1px solid rgba(176, 70, 100, .55)
+    }
+
+    .scene.open .card {
+      transform: none
+    }
+
+    .sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      transform: translateX(-140%) skewX(-18deg);
+      background: linear-gradient(100deg, transparent 38%, rgba(255, 236, 190, .5) 50%, transparent 62%)
+    }
+
+    .ghost,
+    .ghost * {
+      animation: none !important;
+      pointer-events: none
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      padding: 26cqw 12cqw 12cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-wrap: anywhere;
+      opacity: 0;
+      transform: translateY(12cqw);
+      pointer-events: none;
+      transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1)
+    }
+
+    .panel.on {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      transition-delay: var(--d, .45s)
+    }
+
+    .panel.past {
+      transform: translateY(-12cqw)
+    }
+
+    .cover {
+      justify-content: flex-start;
+      padding-top: 8cqw
+    }
+
+    .lotus {
+      width: 34cqw;
+      display: block;
+      margin: 0 auto 4cqw;
+      overflow: visible
+    }
+
+    .glow {
+      animation: glow 5s ease-in-out infinite
+    }
+
+    @keyframes glow {
+      50% {
+        opacity: .55
+      }
+    }
+
+    .rip ellipse {
+      fill: none;
+      stroke: #C55C6F;
+      stroke-opacity: .6;
+      transform-origin: 110px 150px;
+      animation: ripple 4.5s ease-out infinite;
+      opacity: 0
+    }
+
+    .rip ellipse:nth-child(2) {
+      animation-delay: 1.5s
+    }
+
+    .rip ellipse:nth-child(3) {
+      animation-delay: 3s
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(.5);
+        opacity: 0
+      }
+
+      25% {
+        opacity: .7
+      }
+
+      100% {
+        transform: scale(1.25);
+        opacity: 0
+      }
+    }
+
+    .bloom {
+      transform-origin: 110px 150px;
+      animation: breathe 6s ease-in-out 3.2s infinite
+    }
+
+    @keyframes breathe {
+      50% {
+        transform: scale(1.04)
+      }
+    }
+
+    .pt {
+      transform-origin: 110px 150px;
+      transform-box: view-box;
+      animation: open 1.7s cubic-bezier(.2, .8, .2, 1) calc(.4s + var(--i)*.22s) both
+    }
+
+    @keyframes open {
+      from {
+        opacity: 0;
+        transform: rotate(0) scale(.12)
+      }
+
+      to {
+        opacity: 1;
+        transform: rotate(var(--r)) scale(var(--s))
+      }
+    }
+
+    .pt path:first-child {
+      fill: url(#pf);
+      stroke: #C55C6F;
+      stroke-width: 1.2;
+      stroke-linejoin: round
+    }
+
+    .pt .vein {
+      fill: none;
+      stroke: #fff;
+      stroke-opacity: .6;
+      stroke-width: 1
+    }
+
+    .names {
+      display: block;
+      line-height: 1.02;
+      padding: .1em .3em
+    }
+
+    .n {
+      display: block;
+      font-size: 12cqw
+    }
+
+    .and {
+      display: block;
+      font-size: 6cqw;
+      margin: .5cqw 0
+    }
+
+    .nm {
+      font-size: 13cqw;
+      line-height: 1.15;
+      margin-top: 2cqw
+    }
+
+    .par {
+      font-size: 4.3cqw;
+      font-style: italic;
+      line-height: 1.4;
+      margin-top: 1cqw
+    }
+
+    .par b {
+      display: block;
+      font-style: normal;
+      font-weight: 600;
+      font-size: 4.4cqw
+    }
+
+    .hdiv {
+      display: flex;
+      align-items: center;
+      gap: 3cqw;
+      width: 62%;
+      margin: 4cqw 0 2cqw
+    }
+
+    .hdiv::before,
+    .hdiv::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #c9963c)
+    }
+
+    .hdiv::after {
+      background: linear-gradient(270deg, transparent, #c9963c)
+    }
+
+    .hdiv svg {
+      width: 5.4cqw;
+      height: 5.4cqw;
+      fill: #c2395e;
+      animation: beat 2.4s ease-in-out infinite
+    }
+
+    @keyframes beat {
+
+      0%,
+      40%,
+      100% {
+        transform: scale(1)
+      }
+
+      12% {
+        transform: scale(1.25)
+      }
+
+      26% {
+        transform: scale(1.05)
+      }
+    }
+
+    .pin {
+      width: 15cqw;
+      overflow: visible;
+      margin-bottom: 3cqw
+    }
+
+    .pg {
+      animation: hop 2.4s ease-in-out infinite
+    }
+
+    .pg path {
+      fill: url(#gd);
+      stroke: #8a5a1f;
+      stroke-width: .6
+    }
+
+    .pg circle {
+      fill: #fff6dc;
+      stroke: #8a5a1f;
+      stroke-width: .5
+    }
+
+    .pr {
+      fill: rgba(138, 90, 31, .35)
+    }
+
+    @keyframes hop {
+      50% {
+        transform: translateY(-1.8px)
+      }
+    }
+
+    .cdt {
+      font-size: 10.5cqw;
+      line-height: 1.1;
+      margin-bottom: 6cqw
+    }
+
+    .cd {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2cqw;
+      width: 100%
+    }
+
+    .u {
+      border: 1px solid #c9963c;
+      background: rgba(255, 255, 255, .7);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 0 0 3px rgba(176, 70, 100, .3);
+      border-radius: 3cqw;
+      padding: 4cqw 0 3cqw
+    }
+
+    .u b {
+      display: block;
+      font-size: 8.5cqw;
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--wine)
+    }
+
+    .u span {
+      display: block;
+      font-size: 2.4cqw;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-top: 2cqw;
+      opacity: .8
+    }
+
+    .tick {
+      animation: tick .5s
+    }
+
+    @keyframes tick {
+      40% {
+        transform: scale(1.14)
+      }
+    }
+
+    .h2 {
+      font-size: 9.5cqw;
+      line-height: 1.1;
+      margin-bottom: 1.5cqw
+    }
+
+    .cap {
+      font-size: 3.8cqw;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      line-height: 1.8;
+      font-weight: 500
+    }
+
+    .cap b {
+      font-weight: 600
+    }
+
+    .rule {
+      width: 56%;
+      height: 1px;
+      margin: 4cqw auto;
+      background: linear-gradient(90deg, transparent, #c9963c, transparent)
+    }
+
+    .cap+.date {
+      margin-top: 3.5cqw
+    }
+
+    .date {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5cqw 2.5cqw;
+      justify-content: center;
+      color: #a8741a
+    }
+
+    .date .m {
+      font-size: 8.6cqw;
+      padding: .1em .15em
+    }
+
+    .date .d {
+      font-size: 13cqw;
+      font-weight: 600;
+      line-height: 1
+    }
+
+    .date .y {
+      font-size: 4.8cqw;
+      font-weight: 600;
+      letter-spacing: .16em
+    }
+
+    .note {
+      font-size: 4.4cqw;
+      font-style: italic;
+      opacity: .85;
+      line-height: 1.4
+    }
+
+    .form {
+      padding-top: 11cqw;
+      padding-bottom: 10cqw
+    }
+
+    .form .h2 {
+      margin-bottom: 3cqw
+    }
+
+    .form .rule {
+      margin: 2.5cqw auto
+    }
+
+    .form .rsvp {
+      margin-top: 2.5cqw;
+      gap: 2.5cqw
+    }
+
+    .form .rsvp input {
+      padding: 2.5cqw 4cqw
+    }
+
+    .form .pill {
+      padding: 2.5cqw 1cqw
+    }
+
+    .form .btn {
+      padding: 2.8cqw 7cqw
+    }
+
+    .rsvp {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3.4cqw;
+      margin-top: 3cqw
+    }
+
+    .rsvp input {
+      width: 100%;
+      font: 500 max(16px, 4.6cqw) 'Cormorant Garamond', serif;
+      color: var(--ink);
+      padding: 3cqw 4cqw;
+      text-align: center;
+      border: 1px solid #c9963c;
+      border-radius: 3cqw;
+      background: rgba(255, 255, 255, .8);
+      outline: 0;
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: manipulation
+    }
+
+    .rsvp input:focus {
+      box-shadow: 0 0 0 2px rgba(176, 70, 100, .45)
+    }
+
+    .yn {
+      display: flex;
+      gap: 2.5cqw
+    }
+
+    .pill {
+      flex: 1;
+      font: 600 3.8cqw 'Cormorant Garamond', serif;
+      letter-spacing: .04em;
+      padding: 3cqw 1cqw;
+      border: 1px solid #c9963c;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .6);
+      color: var(--ink);
+      cursor: pointer;
+      transition: .3s;
+      touch-action: manipulation
+    }
+
+    .pill.on {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine)
+    }
+
+    .cnt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5cqw
+    }
+
+    .cnt .cap {
+      font-size: 3.4cqw
+    }
+
+    .cnt button {
+      width: 9.5cqw;
+      height: 9.5cqw;
+      border-radius: 50%;
+      border: 1px solid #c9963c;
+      background: #fff;
+      font: 600 5.5cqw/1 serif;
+      color: var(--wine);
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    .cnt output {
+      min-width: 7cqw;
+      font-size: 8cqw;
+      font-weight: 600;
+      color: var(--wine)
+    }
+
+    .msg {
+      min-height: 1.4em;
+      font-size: 3.8cqw;
+      color: #a3243f;
+      font-style: italic;
+      line-height: 1.3
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      margin-top: 1cqw;
+      padding: 3.4cqw 7cqw;
+      border: 0;
+      border-radius: 99px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #3b1d05;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 3.5cqw;
+      line-height: 1.3;
+      text-align: center;
+      background: var(--gold);
+      background-size: 250% 100%;
+      animation: shine 5s ease-in-out infinite;
+      box-shadow: 0 8px 20px rgba(150, 100, 30, .35);
+      touch-action: manipulation
+    }
+
+    .btn:disabled {
+      opacity: .6
+    }
+
+    .btn:focus-visible,
+    .pill:focus-visible {
+      outline: 2px solid var(--wine);
+      outline-offset: 3px
+    }
+
+    .holder {
+      position: absolute;
+      left: -3%;
+      right: -3%;
+      bottom: -24%;
+      height: 59%;
+      z-index: 3;
+      border: 4px solid transparent;
+      border-radius: 50% 50% 10px 10px / 12% 12% 10px 10px;
+      background: linear-gradient(170deg, #f9e9de 0%, #f0d6c6 55%, #e6c8b4 100%) padding-box, var(--gold) border-box;
+      background-size: 100% 100%, 250% 100%;
+      box-shadow: 0 -6px 22px rgba(0, 0, 0, .2), 0 26px 46px rgba(0, 0, 0, .5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 13cqw;
+      text-align: center;
+      pointer-events: none;
+      transition: transform 1.5s cubic-bezier(.65, 0, .25, 1) .1s, opacity 1s ease .5s
+    }
+
+    .scene.open .holder {
+      transform: translateY(115%);
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .chev {
+      width: 9cqw;
+      height: 9cqw;
+      fill: none;
+      stroke: #b8791f;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: bob 1.8s ease-in-out infinite
+    }
+
+    .chev+.chev {
+      margin-top: -5.5cqw;
+      opacity: .5;
+      animation-delay: .25s
+    }
+
+    .su {
+      font-size: 5cqw;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 2.5cqw
+    }
+
+    .noanim .panel {
+      transition: none !important
+    }
+
+    .holder .std {
+      font-size: 12cqw;
+      line-height: 1.1;
+      height: fit-content
+    }
+
+    .hint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #f1d9a6;
+      font: 600 .8rem 'Cormorant Garamond', serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 6px;
+      transition: opacity .6s;
+      touch-action: manipulation
+    }
+
+    .hint svg {
+      width: 24px;
+      height: 24px;
+      stroke: #f1d9a6;
+      fill: none;
+      stroke-width: 1.8;
+      animation: bob 1.8s ease-in-out infinite
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+
+    .hint.hide {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .dots {
+      position: fixed;
+      right: max(10px, env(safe-area-inset-right, 0px));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(241, 217, 166, .3);
+      transition: .5s
+    }
+
+    .dots i.on {
+      background: #f1d9a6;
+      transform: scale(1.5)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .petal {
+        display: none
+      }
+
+      .foil,
+      .btn,
+      .hint svg,
+      .hdiv svg,
+      .chev,
+      .pg,
+      .card,
+      .glow,
+      .bloom,
+      .rip ellipse {
+        animation: none
+      }
+
+      .pt {
+        animation: none;
+        transform: rotate(var(--r)) scale(var(--s))
+      }
+
+      .card,
+      .holder,
+      .panel {
+        transition-duration: .01s;
+        transition-delay: 0s !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="stage">
+    <div class="scene" id="scene">
+      <div class="card">
+
+        <section class="panel cover on" data-id="cover" data-step="0">
+          <svg class="lotus" viewBox="0 0 220 165" aria-hidden="true">
+            <defs>
+              <linearGradient id="pf" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#EFB2BF" />
+                <stop offset="1" stop-color="#C55C6F" />
+              </linearGradient>
+              <linearGradient id="gd" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#fff3c4" />
+                <stop offset=".3" stop-color="#f2d27f" />
+                <stop offset=".6" stop-color="#d4a23f" />
+                <stop offset=".82" stop-color="#ecc566" />
+                <stop offset="1" stop-color="#a8721f" />
+              </linearGradient>
+              <radialGradient id="gw">
+                <stop offset="0" stop-color="#EFB2BF" stop-opacity=".85" />
+                <stop offset="1" stop-color="#EFB2BF" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse class="glow" cx="110" cy="95" rx="105" ry="72" fill="url(#gw)" />
+            <g class="rip">
+              <ellipse cx="110" cy="150" rx="60" ry="7" />
+              <ellipse cx="110" cy="150" rx="60" ry="7" />
+              <ellipse cx="110" cy="150" rx="60" ry="7" />
+            </g>
+            <g class="bloom">
+              <g class="pt" style="--r:-74deg;--s:.74;--i:3">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:74deg;--s:.74;--i:3">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:-50deg;--s:.88;--i:2">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:50deg;--s:.88;--i:2">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:-25deg;--s:.98;--i:1">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:25deg;--s:.98;--i:1">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+              <g class="pt" style="--r:0deg;--s:1.04;--i:0">
+                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
+                <path class="vein" d="M110 140V40" />
+              </g>
+            </g>
+          </svg>
+          <h1 class="names script foil">
+            <span class="n" data-k="bride">Bride</span><span class="and">and</span><span class="n"
+              data-k="groom">Groom</span>
+          </h1>
+        </section>
+
+        <section class="panel" data-id="invite" data-step="1" style="--d:.9s">
+          <p class="cap">You are invited to the wedding of</p>
+          <p class="nm script foil" data-k="bride">Bride</p>
+          <p class="par">daughter of <b data-k="brideParents">Mr and Mrs Family Name</b></p>
+          <div class="hdiv" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path
+                d="M12 21.5C5 16 2 12 2 8.5 2 5.5 4.3 3.5 7 3.5c2 0 3.7 1.2 5 3 1.3-1.8 3-3 5-3 2.7 0 5 2 5 5 0 3.5-3 7.5-10 13z" />
+            </svg></div>
+          <p class="nm script foil" data-k="groom">Groom</p>
+          <p class="par">son of <b data-k="groomParents">Mr and Mrs Family Name</b></p>
+        </section>
+
+        <section class="panel" data-id="venue" data-step="2">
+          <p class="cap">to celebrate the marriage of their children on</p>
+          <div class="date"><span class="m script" id="dm">Month</span><span class="d" id="dd">DD</span><span class="y"
+              id="dy">YYYY</span></div>
+          <div class="rule"></div>
+          <p class="cap"><b data-k="venue">Venue Name</b><br><span data-k="hall">Hall / Room</span><br><span
+              data-k="city">City</span></p>
+          <div class="rule"></div>
+          <p class="cap">From <span data-k="startTime">00:00 AM</span> to <span data-k="endTime">00:00
+              PM</span><br>(Poruwa ceremony at <span data-k="poruwaTime">00:00 AM</span>)</p>
+        </section>
+
+        <section class="panel" data-id="location" data-step="3">
+          <svg class="pin" viewBox="0 0 24 30" aria-hidden="true">
+            <ellipse class="pr" cx="12" cy="27.5" rx="6" ry="1.5" />
+            <g class="pg">
+              <path
+                d="M12 1.5C6.8 1.5 2.8 5.5 2.8 10.6c0 6.4 9.2 15.1 9.2 15.1s9.2-8.7 9.2-15.1C21.2 5.5 17.2 1.5 12 1.5z" />
+              <circle cx="12" cy="10.4" r="3.6" />
+            </g>
+          </svg>
+          <p class="h2 script foil">Location</p>
+          <p class="cap"><b data-k="hotel">Hotel Name</b><br><span data-k="address">Address, City</span></p>
+          <a class="btn" id="mapBtn" href="#" target="_blank" rel="noopener" style="margin-top:6cqw">Open in Google
+            Maps</a>
+        </section>
+
+        <section class="panel" data-id="countdown" data-step="4">
+          <p class="cdt script foil" id="cdt">Until we say I do</p>
+          <div class="cd" role="timer" aria-live="off">
+            <div class="u"><b id="cd-d">00</b><span>Days</span></div>
+            <div class="u"><b id="cd-h">00</b><span>Hours</span></div>
+            <div class="u"><b id="cd-m">00</b><span>Minutes</span></div>
+            <div class="u"><b id="cd-s">00</b><span>Seconds</span></div>
+          </div>
+        </section>
+
+        <section class="panel form" data-id="form" data-step="5">
+          <p class="h2 script foil">Will you join us?</p>
+          
+          <form class="rsvp" id="rsvp" autocomplete="off" novalidate>
+            <input id="fName" type="text" placeholder="Your name" maxlength="80" aria-label="Your name">
+            <div class="yn" role="group" aria-label="Attending">
+              <button type="button" class="pill" data-v="Yes">Attending</button>
+              <button type="button" class="pill" data-v="No">Not attending</button>
+            </div>
+            <div class="cnt" id="cnt" hidden>
+              <span class="cap">Total guests</span>
+              <button type="button" id="gm" aria-label="Fewer guests">&minus;</button>
+              <output id="gc">1</output>
+              <button type="button" id="gp" aria-label="More guests">+</button>
+            </div>
+            <button class="btn" type="submit" id="send">Send RSVP</button>
+            <p class="msg" id="msg" role="status"></p>
+            <p class="cap">RSVP on or before<br><b data-k="rsvpDate">DD Month YYYY</b></p>
+          <div class="rule"></div>
+          <p class="cap" id="contacts"></p>
+          </form>
+          <div id="thanks" hidden>
+            <p class="h2 script foil" id="tT">Thank you!</p>
+            <p class="note" id="tN"></p>
+          </div>
+        </section>
+
+        <div class="holder">
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 15l7-7 7 7" />
+          </svg>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 15l7-7 7 7" />
+          </svg>
+          <p class="su foil">Swipe up</p>
+        </div>
+        <div class="sheen" aria-hidden="true"></div>
+      </div>
+  </main>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="hint" id="hint" aria-label="Next"><svg viewBox="0 0 24 24">
+      <path d="M5 15l7-7 7 7" />
+    </svg><span>Swipe up</span></button>
+
+  <script>
+
+    const $ = id => document.getElementById(id);
+    const offIds = {location: !C.showLocation, countdown: !C.showCountdown, form: !C.showRsvpForm};
+    document.querySelectorAll('.panel').forEach(p => {if (offIds[p.dataset.id]) p.remove();});
+    document.querySelectorAll('[data-k]').forEach(e => {const v = C[e.dataset.k]; if (v != null) e.textContent = v;});
+    if ($('mapBtn')) $('mapBtn').href = C.mapUrl;
+    $('contacts').innerHTML = C.contacts.map(c => `${c[0]} - <b>${c[1]}</b>`).join('<br>');
+    const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const dm = C.weddingDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (dm) {$('dm').textContent = MN[+dm[2] - 1]; $('dd').textContent = +dm[3]; $('dy').textContent = dm[1];}
+
+    const target = new Date(C.weddingDate).getTime(), pad = n => String(n).padStart(2, '0'); let lastS = -1;
+    function tickCD() {
+      if (!$('cd-d')) return;
+      let t = Math.max(0, target - Date.now()); if (isNaN(t)) t = 0;
+      const d = Math.floor(t / 864e5), h = Math.floor(t % 864e5 / 36e5), m = Math.floor(t % 36e5 / 6e4), s = Math.floor(t % 6e4 / 1e3);
+      $('cd-d').textContent = pad(d); $('cd-h').textContent = pad(h); $('cd-m').textContent = pad(m); $('cd-s').textContent = pad(s);
+      if (s !== lastS) {lastS = s; const el = $('cd-s'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');}
+      if (t === 0) $('cdt').textContent = 'Today is the day';
+    }
+    tickCD(); setInterval(tickCD, 1000);
+
+    if ($('rsvp')) {
+      let att = '', cnt = 1;
+      document.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
+        att = b.dataset.v; document.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b)); $('cnt').hidden = att !== 'Yes'; $('msg').textContent = '';
+      }));
+      $('gm').onclick = () => {cnt = Math.max(1, cnt - 1); $('gc').textContent = cnt;};
+      $('gp').onclick = () => {cnt = Math.min(C.maxGuests, cnt + 1); $('gc').textContent = cnt;};
+      $('rsvp').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = $('fName').value.trim(), msg = $('msg'), btn = $('send');
+        if (!name || !att) {msg.textContent = 'Please add your name and choose attending or not attending.'; return;}
+        btn.disabled = true; btn.textContent = 'Sending...'; msg.textContent = '';
+        try {
+          if (/YOUR_SCRIPT_ID/.test(C.sheetUrl)) throw new Error('sheet not connected');
+          await fetch(C.sheetUrl, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({name, attending: att, guests: att === 'Yes' ? cnt : 0})});
+          $('rsvp').hidden = true; $('thanks').hidden = false;
+          $('tT').textContent = att === 'Yes' ? 'Thank you!' : 'Thank you for letting us know';
+          $('tN').textContent = att === 'Yes' ? `${name}, we cannot wait to celebrate with you.` : `${name}, you will be in our hearts on the day.`;
+        } catch (err) {
+          msg.textContent = /YOUR_SCRIPT_ID/.test(C.sheetUrl) ? 'The RSVP sheet is not connected yet.' : 'Could not send. Please check your connection and try again.';
+          btn.disabled = false; btn.textContent = 'Send RSVP';
+        }
+      });
+    }
+
+    const hues = [-70, -45, -22, 0, 0, 18, 38, 60];
+    for (let i = 0; C.petals && i < C.petalCount; i++) {
+      const p = document.createElement('span'); p.className = 'petal';
+      const s = .6 + Math.random() * 1, rnd = (a, b) => a + Math.random() * (b - a);
+      p.style.cssText = `--x:${rnd(0, 96)}vw;--dx:${rnd(35, 90)}px;width:${18 * s}px;height:${32 * s}px;opacity:${rnd(.75, 1)};` +
+        `filter:hue-rotate(${hues[i % hues.length]}deg) saturate(1.35);animation-duration:${rnd(11, 20)}s;animation-delay:${-rnd(0, 20)}s`;
+      const f = document.createElement('i'); f.style.animationDuration = rnd(2.4, 5) + 's'; f.style.animationDelay = -rnd(0, 5) + 's';
+      p.appendChild(f); document.body.appendChild(p);
+    }
+
+    /* ---- Music: autoplay, or start on the first touch if the browser blocks it ---- */
+    if (C.music && C.musicFile) {
+      const au = new Audio(C.musicFile), vol = Math.max(0, Math.min(1, C.volume));
+      au.loop = true; au.preload = 'auto'; au.autoplay = true; au.volume = C.fadeSeconds > 0 ? 0 : vol;
+      const kickEv = ['pointerup', 'touchend', 'click', 'keydown'];
+      const stopKick = () => kickEv.forEach(x => removeEventListener(x, kick, true));
+      const kick = () => {au.play().then(stopKick, () => { });};
+      kickEv.forEach(x => addEventListener(x, kick, true));
+      au.addEventListener('playing', stopKick);
+      kick();
+      /* repeat the first clipSeconds, fading out at the end and in at the start */
+      setInterval(() => {
+        if (au.paused) return;
+        const full = au.duration || Infinity;
+        const end = C.clipSeconds > 0 ? Math.min(C.clipSeconds, full) : full;
+        let t = au.currentTime;
+        if (t >= end) {au.currentTime = 0; t = 0;}
+        const f = Math.min(C.fadeSeconds, end / 2);
+        const k = f > 0 ? Math.min(1, t / f, (end - t) / f) : 1;
+        au.volume = vol * Math.max(0, Math.min(1, k));
+      }, 50);
+      let resume = false;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {resume = !au.paused; au.pause();}
+        else if (resume) au.play().catch(() => { });
+      });
+    }
+
+    /* =====================  NAVIGATION  ===================== */
+    const scene = $('scene'), hint = $('hint');
+    const panels = [...document.querySelectorAll('.panel')]; panels.forEach((p, i) => p.dataset.step = i);
+    $('dots').innerHTML = '<i></i>'.repeat(panels.length);
+    const dots = [...document.querySelectorAll('#dots i')];
+    const MAX = panels.length - 1;
+    let step = 0;
+    let animating = false;
+
+    function render() {
+      scene.classList.toggle('open', step > 0);
+      panels.forEach(p => {const n = +p.dataset.step; p.classList.toggle('on', n === step); p.classList.toggle('past', n < step);});
+      dots.forEach((d, i) => d.classList.toggle('on', i === step));
+      hint.classList.toggle('hide', step === 0 || step === MAX);
+    }
+    const card = document.querySelector('.card');
+    const sheenEl = document.querySelector('.sheen');   /* may be null if template is edited */
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function staggerIn(panel, base) {
+      const u = card.offsetWidth / 100;
+      [...panel.children].forEach((c, i) => c.animate(
+        [{opacity: 0, transform: `translateY(${5 * u}px)`}, {opacity: 1, transform: 'none'}],
+        {duration: 900, delay: base + i * 110, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}));
+    }
+    function swap(n, dir) {
+      const GAP = .035, dur = 1250, ease = 'cubic-bezier(.62,0,.22,1)';
+      const travel = card.offsetHeight * (1 + GAP);
+      const ghost = card.cloneNode(true);
+      ghost.classList.add('ghost'); ghost.removeAttribute('style');
+      ghost.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      const a = card.querySelectorAll('input'), b = ghost.querySelectorAll('input'); b.forEach((x, i) => x.value = a[i].value);
+      card.after(ghost);
+      scene.classList.add('noanim'); step = n; render(); void scene.offsetHeight; scene.classList.remove('noanim');
+      ghost.animate([{transform: 'translateY(0) scale(1)'}, {transform: `translateY(${-dir * travel}px) scale(.94)`}], {duration: dur, easing: ease, fill: 'forwards'});
+      ghost.animate([{opacity: 1, filter: 'blur(0px)'}, {opacity: .55, filter: 'blur(1px)', offset: .45}, {opacity: 0, filter: 'blur(5px)'}], {duration: dur, easing: 'ease-in', fill: 'forwards'})
+        .onfinish = () => ghost.remove();
+      card.animate([{transform: `translateY(${dir * travel}px) scale(.94)`}, {transform: 'translateY(0) scale(1)'}], {duration: dur, easing: ease});
+      card.animate([{opacity: .2}, {opacity: 1}], {duration: dur * .7, easing: 'ease-out'});
+      card.animate([{transform: 'translateY(0)'}, {transform: 'translateY(-7px)'}, {transform: 'translateY(0)'}], {duration: 650, delay: dur, easing: 'ease-in-out'});
+      if (sheenEl) {
+        sheenEl.animate([{transform: 'translateX(-140%) skewX(-18deg)'}, {transform: 'translateX(240%) skewX(-18deg)'}], {duration: 1400, delay: 450, easing: 'ease-in-out'});
+      }
+      staggerIn(panels[step], 650);
+    }
+    function go(dir) {
+      if (animating) return;
+      const n = Math.min(MAX, Math.max(0, step + dir));
+      if (n === step) return;
+      animating = true;
+      try {
+        if (step >= 1 && n >= 1 && !reduce) {
+          swap(n, dir);
+        } else {
+          step = n; render();
+          if (step >= 1 && !reduce) staggerIn(panels[step], 1000);
+        }
+      } catch (err) {
+        console.error('Navigation error:', err);
+      }
+      /* always release the lock, even if something above throws */
+      setTimeout(() => {animating = false;}, 1500);
+    }
+
+    /* ---- Unified gesture handling ---- */
+    const INTERACTIVE = 'input,textarea,select,button,a,.rsvp,.hint';
+    const isInteractive = el => {
+      let n = el;
+      while (n && n !== document) {
+        if (n.nodeType === 1) {
+          if (n.matches && n.matches(INTERACTIVE)) return true;
+          if (n.classList && (n.classList.contains('rsvp') || n.classList.contains('hint'))) return true;
+        }
+        n = n.parentNode;
+      }
+      return false;
+    };
+
+    const STATE = {active: false, startY: 0, startX: 0, startT: 0, lastY: 0, lastT: 0, moved: false, id: null};
+    const MIN_DIST = 30;
+    const MIN_VEL = 0.3;
+
+    function begin(x, y, target, id) {
+      /* ALWAYS reset state so a stale gesture can never block the next one */
+      STATE.active = false;
+      STATE.moved = false;
+      STATE.id = null;
+      if (isInteractive(target)) return;
+      STATE.active = true;
+      STATE.startX = x; STATE.startY = y; STATE.lastY = y;
+      STATE.startT = STATE.lastT = performance.now();
+      STATE.id = id;
+    }
+    function move(x, y) {
+      if (!STATE.active) return;
+      STATE.lastY = y; STATE.lastT = performance.now();
+      const dy = Math.abs(STATE.startY - y);
+      const dx = Math.abs(STATE.startX - x);
+      if (dy > 6 && dy > dx) STATE.moved = true;
+    }
+    function end(x, y) {
+      if (!STATE.active) return;
+      STATE.active = false;
+      const dy = STATE.startY - y;
+      const dt = Math.max(1, performance.now() - STATE.startT);
+      const v = Math.abs(dy) / dt;
+      if (STATE.moved === false && Math.abs(dy) < 10) {
+        if (step === 0) go(1);
+        return;
+      }
+      if (dy > MIN_DIST || (dy > 10 && v > MIN_VEL)) go(1);
+      else if (dy < -MIN_DIST || (dy < -10 && v > MIN_VEL)) go(-1);
+    }
+
+    /* Pointer events — covers mouse, touch, pen in one API */
+    if (window.PointerEvent) {
+      document.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        begin(e.clientX, e.clientY, e.target, 'ptr:' + e.pointerId);
+      }, {passive: true});
+      document.addEventListener('pointermove', e => {
+        if (STATE.id !== 'ptr:' + e.pointerId) return;
+        move(e.clientX, e.clientY);
+      }, {passive: true});
+      document.addEventListener('pointerup', e => {
+        if (STATE.id !== 'ptr:' + e.pointerId) return;
+        end(e.clientX, e.clientY);
+      }, {passive: true});
+      document.addEventListener('pointercancel', e => {
+        if (STATE.id !== 'ptr:' + e.pointerId) return;
+        STATE.active = false; STATE.id = null;
+      }, {passive: true});
+    }
+
+    /* Touch events — fallback / backup, using a distinct id so they never collide with pointer events */
+    document.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      begin(e.touches[0].clientX, e.touches[0].clientY, e.target, 'touch:' + e.touches[0].identifier);
+    }, {passive: true});
+    document.addEventListener('touchmove', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (STATE.id !== 'touch:' + e.touches[0].identifier) return;
+      move(e.touches[0].clientX, e.touches[0].clientY);
+    }, {passive: true});
+    document.addEventListener('touchend', e => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      if (STATE.id !== 'touch:' + e.changedTouches[0].identifier) return;
+      end(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }, {passive: true});
+    document.addEventListener('touchcancel', e => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      if (STATE.id !== 'touch:' + e.changedTouches[0].identifier) return;
+      STATE.active = false; STATE.id = null;
+    }, {passive: true});
+
+    /* Wheel — desktop / trackpad */
+    window.addEventListener('wheel', e => {
+      if (isInteractive(e.target)) return;
+      if (Math.abs(e.deltaY) < 20) return;
+      go(e.deltaY > 0 ? 1 : -1);
+    }, {passive: true});
+
+    /* Keyboard */
+    window.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') {e.preventDefault(); go(-1);}
+      else if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {e.preventDefault(); go(1);}
+    });
+
+    /* Hint button */
+    hint.addEventListener('click', e => {e.stopPropagation(); go(1);});
+
+    render();
+  </script>
+</body>
+
+</html>
