@@ -17,15 +17,15 @@
 
       /* 2. WEDDING DATE: drives the countdown AND the date on the card.
             Format: YYYY-MM-DDTHH:MM:SS+05:30  (Sri Lanka time) */
-      weddingDate: "2027-01-28T10:42:00+05:30",
+      weddingDate: "2027-01-25T10:20:00+05:30",
 
       /* 3. VENUE AND TIMES */
       venue: "Ramadia Grand Hotel",
       hall: "Ball Room one",
       city: "Moratuwa",
-      startTime: "10:00 AM",
+      startTime: "10:30 AM",
       endTime: "04:00 PM",
-      poruwaTime: "10:20 AM",
+      poruwaTime: "10:30 AM",
 
       /* 4. LOCATION SCREEN */
       hotel: "Ramadia Grand Hotel",
@@ -941,6 +941,73 @@
         transition-delay: 0s !important
       }
     }
+
+    /* ---- Lotus decorations and hotel photo ---- */
+    .panel { isolation: isolate }
+    .panel::before, .panel::after { content: ""; position: absolute; z-index: -1; pointer-events: none; background: center bottom / contain no-repeat }
+
+    .panel[data-id="invite"]::before, .panel[data-id="invite"]::after { bottom: 3cqw; width: 30cqw; height: 75cqw; opacity: .7; background-image: url("images/lotus-side.webp") }
+    .panel[data-id="invite"]::before { left: 1cqw }
+    .panel[data-id="invite"]::after { right: 1cqw; transform: scaleX(-1) }
+
+    .panel[data-id="venue"]::after { left: 4cqw; right: 4cqw; bottom: 3cqw; height: 32cqw; background-image: url("images/lotus-base.webp") }
+    .panel[data-id="countdown"]::after { left: 6cqw; right: 5cqw; bottom: 4cqw; height: 51cqw; background-image: url("images/lotus-crescent.webp") }
+
+    .photo { display: block; width: 100%; aspect-ratio: 800 / 647; max-height: 38%; object-fit: cover; margin: 2cqw 0 4cqw;
+      border: 1px solid #c9963c; border-radius: 40cqw 40cqw 3cqw 3cqw; box-shadow: 0 0 0 3px #fff8ee, 0 0 0 4px rgba(176, 70, 100, .4) }
+    .panel[data-id="location"] { padding-top: 20cqw }
+
+    /* ---- Cover: animated golden lotus ---- */
+    .cover { padding-top: 9cqw }
+    .bloomart { position: relative; height: 57cqw; aspect-ratio: 2 / 3; flex: none; margin-bottom: 2cqw }
+    .bloomart::before { content: ""; position: absolute; inset: 0 -30%; background: radial-gradient(closest-side, rgba(255, 205, 100, .45), transparent); animation: glow 4s ease-in-out infinite }
+    .bloomart img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 10% 100%;
+      animation: unfold 2.4s cubic-bezier(.3, .7, .2, 1) .3s both, sway 6s ease-in-out 2.7s infinite }
+    @keyframes unfold { from { opacity: 0; clip-path: circle(0% at 10% 100%); transform: scale(.85) } to { opacity: 1; clip-path: circle(150% at 10% 100%); transform: none } }
+    @keyframes sway { 50% { transform: rotate(3deg) scale(1.03) } }
+    .rise { animation: rise 1.2s ease var(--t) both }
+    .names.rise { animation: rise 1.2s ease var(--t) both, shine 6s ease-in-out infinite; font-size: 11.5cqw }
+    @keyframes rise { from { opacity: 0; translate: 0 4cqw } }
+    .begin { font-size: 3.6cqw; letter-spacing: .24em; color: var(--wine) }
+    .amp { font-size: .7em }
+    .quote { font-size: 5cqw; font-style: italic; line-height: 1.35; margin-top: 1.5cqw }
+    .hall { font-size: .84em }
+    .photo { max-height: none; width: 94%; aspect-ratio: 880 / 920; margin: 1cqw 0 4cqw }
+    .panel[data-id="location"] { padding-top: 17cqw; padding-bottom: 8cqw }
+    @media (prefers-reduced-motion:reduce) { .bloomart::before, .bloomart img, .rise, .names.rise { animation: none } }
+
+    /* ---- Cover layout: lotus on the left, words on the right ---- */
+    .cover .bloomart { position: absolute; left: 3cqw; top: 14cqw; height: 74cqw; margin: 0 }
+    .words { position: absolute; left: 45cqw; right: 5cqw; top: 31cqw; display: flex; flex-direction: column; align-items: center }
+    .words .names.rise { font-size: inherit; margin: 2.5cqw 0 1.5cqw }
+    .words .n { font-size: 13cqw; line-height: 1 }
+    .words .amp { display: block; font-size: 9cqw; line-height: 1 }
+    .words .begin { font-size: 3.4cqw; letter-spacing: .2em }
+    .panel[data-id="countdown"] { padding-bottom: 46cqw }
+
+    .cover > .quote { position: absolute; left: 6cqw; right: 6cqw; top: max(87cqw, calc(65cqh - 23cqw)); margin: 0; font-size: 5.6cqw }
+
+    /* ---- Gentle sway for the lotus art on the other screens ---- */
+    .panel[data-id="invite"]::before, .panel[data-id="invite"]::after, .panel[data-id="venue"]::after, .panel[data-id="countdown"]::after {
+      transform-origin: 50% 100%; animation: drift 6s ease-in-out infinite }
+    .panel[data-id="invite"]::after { animation-name: drift-mirror }
+    @keyframes drift { 50% { rotate: 3deg; scale: 1.03 } }
+    @keyframes drift-mirror { 50% { rotate: -3deg; scale: 1.03 } }
+    @media (prefers-reduced-motion:reduce) { .panel::before, .panel::after { animation: none !important } }
+
+    /* ---- Wedding timeline ---- */
+    .panel.timeline { padding: 20cqw 9cqw 8cqw }
+    .timeline .h2 { font-size: 9cqw; margin-bottom: 5cqw; white-space: nowrap }
+    .tl { list-style: none; width: 100%; text-align: left }
+    .tl li { position: relative; display: flex; align-items: center; gap: 4.5cqw; height: 22cqw }
+    .tl li:not(:last-child)::after { content: ""; position: absolute; left: 7cqw; top: 18cqw; height: 8cqw; width: 1px; background: #c9963c; opacity: .7 }
+    .tl .ic { flex: none; width: 14cqw; height: 14cqw; border-radius: 50%; border: 1px solid #c9963c; background: rgba(255, 255, 255, .65);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 0 0 3px rgba(176, 70, 100, .25); display: grid; place-items: center }
+    .tl svg { width: 7.4cqw; height: 7.4cqw; fill: none; stroke: #9a6a1f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+    .tl time, .tl b, .tl small { display: block; line-height: 1.25 }
+    .tl time { font-size: 3.5cqw; font-weight: 600; letter-spacing: .12em; color: #a8741a }
+    .tl b { font-size: 5.6cqw; font-weight: 600; color: var(--wine) }
+    .tl small { font-size: 3.7cqw; font-style: italic; opacity: .85 }
   </style>
 </head>
 
@@ -951,65 +1018,16 @@
       <div class="card">
 
         <section class="panel cover on" data-id="cover" data-step="0">
-          <svg class="lotus" viewBox="0 0 220 165" aria-hidden="true">
-            <defs>
-              <linearGradient id="pf" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stop-color="#EFB2BF" />
-                <stop offset="1" stop-color="#C55C6F" />
-              </linearGradient>
-              <linearGradient id="gd" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stop-color="#fff3c4" />
-                <stop offset=".3" stop-color="#f2d27f" />
-                <stop offset=".6" stop-color="#d4a23f" />
-                <stop offset=".82" stop-color="#ecc566" />
-                <stop offset="1" stop-color="#a8721f" />
-              </linearGradient>
-              <radialGradient id="gw">
-                <stop offset="0" stop-color="#EFB2BF" stop-opacity=".85" />
-                <stop offset="1" stop-color="#EFB2BF" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <ellipse class="glow" cx="110" cy="95" rx="105" ry="72" fill="url(#gw)" />
-            <g class="rip">
-              <ellipse cx="110" cy="150" rx="60" ry="7" />
-              <ellipse cx="110" cy="150" rx="60" ry="7" />
-              <ellipse cx="110" cy="150" rx="60" ry="7" />
-            </g>
-            <g class="bloom">
-              <g class="pt" style="--r:-74deg;--s:.74;--i:3">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:74deg;--s:.74;--i:3">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:-50deg;--s:.88;--i:2">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:50deg;--s:.88;--i:2">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:-25deg;--s:.98;--i:1">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:25deg;--s:.98;--i:1">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-              <g class="pt" style="--r:0deg;--s:1.04;--i:0">
-                <path d="M110 150C80 120 76 64 110 16C144 64 140 120 110 150Z" />
-                <path class="vein" d="M110 140V40" />
-              </g>
-            </g>
-          </svg>
-          <h1 class="names script foil">
-            <span class="n" data-k="bride">Bride</span><span class="and">and</span><span class="n"
-              data-k="groom">Groom</span>
-          </h1>
+          <div class="bloomart" aria-hidden="true">
+            <img src="images/lotus-cover.webp" alt="" draggable="false">
+          </div>
+          <div class="words">
+            <p class="cap begin rise" style="--t:1.1s">A beautiful<br>beginning</p>
+            <h1 class="names script foil rise" style="--t:1.5s">
+              <span class="n" data-k="bride">Bride</span><span class="amp">&amp;</span><span class="n" data-k="groom">Groom</span>
+            </h1>
+          </div>
+          <p class="quote rise" style="--t:2.1s">Together with love,<br>we begin our forever.</p>
         </section>
 
         <section class="panel" data-id="invite" data-step="1" style="--d:.9s">
@@ -1029,23 +1047,32 @@
           <div class="date"><span class="m script" id="dm">Month</span><span class="d" id="dd">DD</span><span class="y"
               id="dy">YYYY</span></div>
           <div class="rule"></div>
-          <p class="cap"><b data-k="venue">Venue Name</b><br><span data-k="hall">Hall / Room</span><br><span
+          <p class="cap"><b data-k="venue">Venue Name</b><br><span class="hall" data-k="hall">Hall / Room</span><br><span
               data-k="city">City</span></p>
           <div class="rule"></div>
           <p class="cap">From <span data-k="startTime">00:00 AM</span> to <span data-k="endTime">00:00
               PM</span><br>(Poruwa ceremony at <span data-k="poruwaTime">00:00 AM</span>)</p>
         </section>
 
+        <section class="panel timeline" data-id="timeline">
+          <p class="h2 script foil">Our Wedding Timeline</p>
+          <ol class="tl">
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3.500L21 10.500M5.500 10V20.500M18.500 10V20.500M3 20.500H21M9 20.500V14H15V20.500M5.500 10H18.500"/></svg></span>
+              <div><time>10:20 AM</time><b>Function Begins</b><small>Let the celebrations begin</small></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500C9.500 5.500 10 8.500 12 8.500S14.500 5.500 12 2.500ZM5 11H19C18 14.500 15.500 15.500 12 15.500S6 14.500 5 11ZM12 15.500V19M7.500 21.500C8 19 16 19 16.500 21.500Z"/></svg></span>
+              <div><time>10:30 AM</time><b>Poruwa Ceremony</b><small>A beautiful beginning of forever</small></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="15" r="5.500"/><circle cx="15.500" cy="15" r="5.500"/><path d="M13.500 5.500L15.500 3L17.500 5.500L15.500 8.500Z"/></svg></span>
+              <div><time>11:40 AM</time><b>Registration</b><small>Making it official</small></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17H21M2.500 20H21.500M4.500 17C4.500 11.500 8 8.500 12 8.500S19.500 11.500 19.500 17M10.500 6.500H13.500M12 6.500V8.500"/></svg></span>
+              <div><time>12:30 PM</time><b>Buffet Opens</b><small>Enjoy a lovely meal together</small></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15.500 2.500 12 2.500 8.500C2.500 5.500 4.800 3.800 7.300 3.800C9.300 3.800 11 5 12 7C13 5 14.700 3.800 16.700 3.800C19.200 3.800 21.500 5.500 21.500 8.500C21.500 12 19 15.500 12 20Z"/></svg></span>
+              <div><time>4:00 PM</time><b>Celebration Ends</b><small>Taking home memories to cherish</small></div></li>
+          </ol>
+        </section>
+
         <section class="panel" data-id="location" data-step="3">
-          <svg class="pin" viewBox="0 0 24 30" aria-hidden="true">
-            <ellipse class="pr" cx="12" cy="27.5" rx="6" ry="1.5" />
-            <g class="pg">
-              <path
-                d="M12 1.5C6.8 1.5 2.8 5.5 2.8 10.6c0 6.4 9.2 15.1 9.2 15.1s9.2-8.7 9.2-15.1C21.2 5.5 17.2 1.5 12 1.5z" />
-              <circle cx="12" cy="10.4" r="3.6" />
-            </g>
-          </svg>
           <p class="h2 script foil">Location</p>
+          <img class="photo" src="images/hotel.webp" alt="Ramadia Grand Hotel" draggable="false">
           <p class="cap"><b data-k="hotel">Hotel Name</b><br><span data-k="address">Address, City</span></p>
           <a class="btn" id="mapBtn" href="#" target="_blank" rel="noopener" style="margin-top:6cqw">Open in Google
             Maps</a>
