@@ -1089,31 +1089,31 @@
         </section>
 
         <section class="panel form" data-id="form" data-step="5">
-          <p class="h2 script foil">Will you join us?</p>
-          
-          <form class="rsvp" id="rsvp" autocomplete="off" novalidate>
-            <input id="fName" type="text" placeholder="Your name" maxlength="80" aria-label="Your name">
-            <div class="yn" role="group" aria-label="Attending">
-              <button type="button" class="pill" data-v="Yes">Attending</button>
-              <button type="button" class="pill" data-v="No">Not attending</button>
-            </div>
-            <div class="cnt" id="cnt" hidden>
-              <span class="cap">Total guests</span>
-              <button type="button" id="gm" aria-label="Fewer guests">&minus;</button>
-              <output id="gc">1</output>
-              <button type="button" id="gp" aria-label="More guests">+</button>
-            </div>
-            <button class="btn" type="submit" id="send">Send RSVP</button>
-            <p class="msg" id="msg" role="status"></p>
-            <p class="cap">RSVP on or before<br><b data-k="rsvpDate">DD Month YYYY</b></p>
-          <div class="rule"></div>
-          <p class="cap" id="contacts"></p>
-          </form>
-          <div id="thanks" hidden>
-            <p class="h2 script foil" id="tT">Thank you!</p>
-            <p class="note" id="tN"></p>
-          </div>
-        </section>
+  <p class="h2 script foil" id="rsvpHeading">Will you join us?</p>
+  
+  <form class="rsvp" id="rsvp" autocomplete="off" novalidate>
+    <input id="fName" type="text" placeholder="Your name" maxlength="80" aria-label="Your name">
+    <div class="yn" role="group" aria-label="Attending">
+      <button type="button" class="pill" data-v="Yes">Attending</button>
+      <button type="button" class="pill" data-v="No">Not attending</button>
+    </div>
+    <div class="cnt" id="cnt" hidden>
+      <span class="cap">Total guests</span>
+      <button type="button" id="gm" aria-label="Fewer guests">&minus;</button>
+      <output id="gc">1</output>
+      <button type="button" id="gp" aria-label="More guests">+</button>
+    </div>
+    <button class="btn" type="submit" id="send">Send RSVP</button>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="cap">RSVP on or before<br><b data-k="rsvpDate">DD Month YYYY</b></p>
+    <div class="rule"></div>
+    <p class="cap" id="contacts"></p>
+  </form>
+  <div id="thanks" hidden>
+    <p class="h2 script foil" id="tT">Thank you!</p>
+    <p class="note" id="tN"></p>
+  </div>
+</section>
 
         <div class="holder">
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
@@ -1171,7 +1171,9 @@
         try {
           if (/YOUR_SCRIPT_ID/.test(C.sheetUrl)) throw new Error('sheet not connected');
           await fetch(C.sheetUrl, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({name, attending: att, guests: att === 'Yes' ? cnt : 0})});
-          $('rsvp').hidden = true; $('thanks').hidden = false;
+          $('rsvp').hidden = true;
+          $('rsvpHeading').hidden = true;
+          $('thanks').hidden = false;
           $('tT').textContent = att === 'Yes' ? 'Thank you!' : 'Thank you for letting us know';
           $('tN').textContent = att === 'Yes' ? `${name}, we cannot wait to celebrate with you.` : `${name}, you will be in our hearts on the day.`;
         } catch (err) {
